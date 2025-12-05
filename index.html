@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Fluid Identity Story</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/p5.js/1.9.0/p5.min.js"></script>
+  <style>
+    @font-face {
+      font-family: 'MyCustomFont';
+      src: url('https://cdn.glitch.global/0e526005-7438-4895-bba2-31d4bc998bc2/mplus-1m-regular.ttf?v=1748565792698') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+    }
+
+    :root {
+      --main-font: 'MyCustomFont', monospace;
+    }
+
+    body {
+      font-family: var(--main-font);
+      margin: 0;
+      padding: 0;
+      background-color: #f0f8ff;
+      overflow: hidden;
+      text-align: center;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: -1;
+    }
+
+    .word {
+      position: absolute;
+      font-size: 24px;
+      color: black;
+      font-family: var(--main-font);
+      pointer-events: none;
+      animation: floatWords 10s linear infinite;
+      z-index: 5;
+    }
+
+    @keyframes floatWords {
+      0% { transform: translateY(0); opacity: 1; }
+      50% { opacity: 0.7; }
+      100% { transform: translateY(-100vh); opacity: 0; }
+    }
+
+    .next-button,
+    .prev-button {
+      position: absolute;
+      bottom: 20px;
+      background-color: transparent;
+      border: none;
+      cursor: pointer;
+      display: inline-block;
+      transition: transform 0.3s;
+      z-index: 16;
+    }
+
+    .next-button {
+      right: 10px;
+    }
+
+    .prev-button {
+      left: 20px;
+    }
+
+    .next-button::after,
+    .prev-button::after {
+      content: '';
+      display: block;
+      width: 20px;
+      height: 20px;
+      border-top: 3px solid #000000;
+      border-right: 3px solid #000000;
+      margin-top: 4px;
+      z-index: 16;
+    }
+
+    .next-button::after {
+      transform: rotate(45deg);
+    }
+
+    .prev-button::after {
+      transform: rotate(-135deg);
+    }
+
+    .next-button:hover,
+    .prev-button:hover {
+      transform: translateX(5px);
+    }
+
+    a {
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NO button here -->
+
+  <!-- p5.js Sketch -->
+  <script>
+    const words = ["One day", "they", "touched", "walking", "down the mountain", "it felt", "warm", "dream", "as they", "continued", "memory", "dream", "they felt", "fragment", "connected", "deeply"];
+
+  function createFloatingWords() {
+    document.querySelectorAll('.word').forEach(el => el.remove());
+    for (let i = 0; i < 15; i++) {
+      let word = document.createElement("div");
+      word.classList.add("word");
+      word.textContent = words[Math.floor(Math.random() * words.length)];
+      document.body.appendChild(word);
+
+      word.style.left = Math.random() * window.innerWidth + "px";
+      word.style.top = Math.random() * window.innerHeight + "px";
+      word.style.animationDuration = (Math.random() * 6 + 4) + "s";
+    }
+  }
+
+  // Run the word animation as soon as DOM is ready
+  document.addEventListener("DOMContentLoaded", createFloatingWords);
+  </script>
+
+  <script>
+    
+    let img;
+    let cols = 100; // Number of image strips
+    let colWidth;
+
+    function preload() {
+      img = loadImage("https://cdn.glitch.global/0e526005-7438-4895-bba2-31d4bc998bc2/IMG_7872%202.JPG?v=1742699409073");
+    }
+
+    function setup() {
+      createCanvas(windowWidth, windowHeight);
+      colWidth = img.width / cols;
+    }
+
+    function draw() {
+      background(240, 248, 255); // match body bg
+      let amp = map(mouseX, 0, width, 0, 50);
+      let freq = map(mouseY, 0, height, 0.005, 0.05);
+
+      let displayW = img.width * 0.4;
+      let displayH = img.height * 0.4;
+      let offsetX = (width - displayW) / 2;
+      let offsetY = (height - displayH) / 2;
+      let colDrawWidth = displayW / cols;
+
+      for (let i = 0; i < cols; i++) {
+        let sx = i * colWidth;
+        let sy = 0;
+        let sw = colWidth;
+        let sh = img.height;
+
+        let dx = offsetX + i * colDrawWidth;
+        let dy = offsetY + sin(frameCount * freq + i * 0.5) * amp;
+        let dw = colDrawWidth;
+        let dh = displayH;
+
+        image(img, dx, dy, dw, dh, sx, sy, sw, sh);
+      }
+    }
+
+    function windowResized() {
+      resizeCanvas(windowWidth, windowHeight);
+    }
+  </script>
+
+  <!-- Navigation Buttons -->
+  <a href="https://mercury-rose-direction.glitch.me/">
+    <button class="next-button"></button>
+  </a>
+
+  <a href="https://post-family-ida-and-samuel.glitch.me/">
+    <button class="prev-button"></button>
+  </a>
+
+</body>
+</html>
+
+
